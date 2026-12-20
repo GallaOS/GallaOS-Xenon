@@ -3624,6 +3624,7 @@ static void build(void)
 		add_item("Yabause", "Sega Saturn core", 0);
 		add_item("Mupen64Plus-Next", "Nintendo 64 core", 0);
 		add_item("Flycast", "Dreamcast core", 0);
+		add_item("PPSSPP", "PSP core", 0);
 		add_item("Geolith", "Neo Geo core", 0);
 		add_item("Dolphin", "Triforce core", 0);
 		add_item("MAME", "Sega Model 1/2 core", 0);
