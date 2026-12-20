@@ -1,0 +1,3 @@
+# Beta 0.10 Changelog
+
+Xenon: fix title wrapping cutting accented letters in half
