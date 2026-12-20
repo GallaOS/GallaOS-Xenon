@@ -1,4 +1,5 @@
 # Beta 0.10 Changelog
 
+Update: mark dev builds "-dev" so the updater offers the matching release
 PPSSPP: add support for PPSSPP in Xenon
 Xenon: fix title wrapping cutting accented letters in half

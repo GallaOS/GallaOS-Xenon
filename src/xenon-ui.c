@@ -45,6 +45,15 @@
 #define GALLA_VERSION "dev"
 #endif
 
+/* "0.10-dev" (a development build, see galla-update) is shown as "GallaOS 0.10 (dev build)" */
+static const char *version_label(char *out, size_t n)
+{
+	size_t l = strlen(GALLA_VERSION);
+	if (l > 4 && !strcmp(GALLA_VERSION + l - 4, "-dev")) snprintf(out, n, "GallaOS %.*s (dev build)", (int)(l - 4), GALLA_VERSION);
+	else snprintf(out, n, "GallaOS %s", GALLA_VERSION);
+	return out;
+}
+
 #ifndef ROMS_ROOT
 #define ROMS_ROOT   "/mnt/ROMS"
 #endif
@@ -3558,7 +3567,7 @@ static void build(void)
 		uname(&u);
 		add_item("Device", "RG Rotate", 0);
 		add_item("SoC", "Unisoc T618", 0);
-		add_item("Version", "GallaOS " GALLA_VERSION, 0);
+		{ char vl[64]; add_item("Version", version_label(vl, sizeof(vl)), 0); }
 		if (!read_file("/etc/galla-release", buf, sizeof(buf))) {
 			buf[strcspn(buf, "\r\n")] = 0;
 			if (*buf) add_item("Build", buf, 0);
