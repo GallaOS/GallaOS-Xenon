@@ -1,3 +1,4 @@
 # Beta 0.10 Changelog
 
+PPSSPP: add support for PPSSPP in Xenon
 Xenon: fix title wrapping cutting accented letters in half
