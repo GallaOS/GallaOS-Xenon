@@ -1378,25 +1378,45 @@ static void fit_text(const char *s, int sc, int maxw, char *out, size_t n)
 	snprintf(out, n, "%.*s...", (int)(p - s), s);
 }
 
-/* word-wrap s into at most maxlines lines of maxchars; the last one gets "..." */
+/* copy bytes of s plus tail into a 64-byte line; if it has to be shortened it is cut on a character boundary */
+static void wrap_put(char *out, const char *s, int bytes, const char *tail)
+{
+	int tl = (int)strlen(tail);
+	if (bytes > 63 - tl) {
+		bytes = 63 - tl;
+		while (bytes > 0 && ((unsigned char)s[bytes] & 0xC0) == 0x80) bytes--;
+	}
+	memcpy(out, s, (size_t)bytes);
+	memcpy(out + bytes, tail, (size_t)tl + 1);
+}
+
+/* word-wrap s into at most maxlines lines of maxchars characters; the last one gets "..."
+ * Lengths are in characters, not bytes, and a line is never cut inside a multi-byte character. */
 static int wrap_text(const char *s, int maxchars, int maxlines, char out[][64])
 {
 	int nl = 0;
 	while (*s == ' ') s++;
 	while (*s && nl < maxlines) {
-		int len = (int)strlen(s), cut;
-		if (len <= maxchars) {
-			snprintf(out[nl++], 64, "%s", s);
+		const char *p = s, *sp = NULL, *lim;
+		int cut;
+		if (text_len(s) <= maxchars) {
+			wrap_put(out[nl++], s, (int)strlen(s), "");
 			break;
 		}
-		cut = maxchars;
-		for (int i = maxchars; i > 0; i--)
-			if (s[i] == ' ') { cut = i; break; }
+		for (int i = 0; i < maxchars && *p; i++) {      /* p = byte position of character number maxchars */
+			if (i > 0 && *p == ' ') sp = p;
+			utf8_next(&p);
+		}
+		if (*p == ' ' && p > s) sp = p;
+		lim = p;
 		if (nl == maxlines - 1) {
-			snprintf(out[nl++], 64, "%.*s...", maxchars - 3, s);
+			p = s;
+			for (int i = 0; i < maxchars - 3 && *p; i++) utf8_next(&p);
+			wrap_put(out[nl++], s, (int)(p - s), "...");
 			break;
 		}
-		snprintf(out[nl++], 64, "%.*s", cut, s);
+		cut = (int)((sp ? sp : lim) - s);
+		wrap_put(out[nl++], s, cut, "");
 		s += cut;
 		while (*s == ' ') s++;
 	}

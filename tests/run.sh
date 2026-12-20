@@ -16,6 +16,10 @@ gcc -std=gnu11 -O1 -w -DROMS_ROOT=\"/tmp/galla-test-roms\" \
 gcc -std=gnu11 -O1 -Wall -Wextra -Wno-unused-parameter -DROMS_ROOT=\"/tmp/galla-test-roms\" \
 	-I"$here/mock" -I"$here/../src" -o "$out/osk_test" "$here/osk_test.c" "$here/mock/sdl_mock.c" -lm -lpthread
 "$out/osk_test"
+# line wrapping must count and cut by UTF-8 characters, not bytes
+gcc -std=gnu11 -O1 -Wall -Wextra -Wno-unused-parameter -DROMS_ROOT=\"/tmp/galla-test-roms\" \
+	-I"$here/mock" -I"$here/../src" -o "$out/wrap_test" "$here/wrap_test.c" "$here/mock/sdl_mock.c" -lm -lpthread
+"$out/wrap_test"
 # covers decode on a worker thread: the draw path must not wait for them
 gcc -std=gnu11 -O1 -w -DROMS_ROOT=\"/tmp/galla-test-roms\" \
 	-I"$here/mock" -I"$here/../src" -o "$out/cover_async_test" "$here/cover_async_test.c" "$here/mock/sdl_mock.c" -lm -lpthread
